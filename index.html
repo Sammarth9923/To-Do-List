@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark" data-accent="cyan">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TaskFlow Pro — Modern Task Management</title>
+  <meta name="description" content="A powerful, modern glassmorphism To-Do application with subtasks, priorities, analytics, and instant local search.">
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Canvas for Confetti Fireworks -->
+  <canvas id="confetti-canvas"></canvas>
+
+  <div class="app-container">
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <div class="logo-box">
+          <svg class="logo-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 22c5.523 0 10-4.477 10-10S17.523 2 12 2 2 6.477 2 12s4.477 10 10 10z"/>
+            <path d="m9 12 2 2 4-4"/>
+          </svg>
+          <span class="logo-text">Task<span>Flow</span></span>
+        </div>
+        <button id="theme-toggle-btn" class="icon-btn" title="Toggle Theme (Dark/Light)" aria-label="Toggle Theme">
+          <svg class="sun-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/>
+          </svg>
+          <svg class="moon-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+          </svg>
+        </button>
+      </div>
+
+      <!-- Overview Stats Card -->
+      <div class="stats-card">
+        <div class="stats-progress-wrapper">
+          <svg class="progress-ring" width="76" height="76">
+            <circle class="progress-ring-bg" stroke-width="7" cx="38" cy="38" r="30"/>
+            <circle id="progress-ring-fill" class="progress-ring-fill" stroke-width="7" cx="38" cy="38" r="30"/>
+          </svg>
+          <div class="progress-ring-text">
+            <span id="stat-percent">0%</span>
+            <small>Done</small>
+          </div>
+        </div>
+        <div class="stats-info">
+          <div class="stat-item">
+            <span class="stat-num" id="stat-completed">0</span>
+            <span class="stat-label">Completed</span>
+          </div>
+          <div class="stat-divider"></div>
+          <div class="stat-item">
+            <span class="stat-num" id="stat-pending">0</span>
+            <span class="stat-label">Pending</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Navigation & Category Filters -->
+      <nav class="sidebar-nav">
+        <div class="nav-section-title">Views</div>
+        <ul class="nav-list">
+          <li class="nav-item active" data-filter="all">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
+            <span>All Tasks</span>
+            <span class="badge" id="count-all">0</span>
+          </li>
+          <li class="nav-item" data-filter="today">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+            <span>Due Today</span>
+            <span class="badge" id="count-today">0</span>
+          </li>
+          <li class="nav-item" data-filter="urgent">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+            <span>Urgent</span>
+            <span class="badge badge-urgent" id="count-urgent">0</span>
+          </li>
+          <li class="nav-item" data-filter="completed">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+            <span>Completed</span>
+            <span class="badge" id="count-completed">0</span>
+          </li>
+        </ul>
+
+        <div class="nav-section-title">Categories</div>
+        <div class="category-pills" id="category-filters">
+          <button class="cat-pill active" data-category="all">All</button>
+          <button class="cat-pill" data-category="Work"><span class="dot work"></span>Work</button>
+          <button class="cat-pill" data-category="Personal"><span class="dot personal"></span>Personal</button>
+          <button class="cat-pill" data-category="Health"><span class="dot health"></span>Health</button>
+          <button class="cat-pill" data-category="Finance"><span class="dot finance"></span>Finance</button>
+          <button class="cat-pill" data-category="Shopping"><span class="dot shopping"></span>Shopping</button>
+        </div>
+      </nav>
+
+      <!-- Sidebar Footer Settings -->
+      <div class="sidebar-footer">
+        <div class="accent-picker">
+          <span class="accent-label">Accent</span>
+          <div class="color-options">
+            <button class="color-dot cyan active" data-accent="cyan" title="Neon Cyan"></button>
+            <button class="color-dot purple" data-accent="purple" title="Electric Purple"></button>
+            <button class="color-dot emerald" data-accent="emerald" title="Emerald Green"></button>
+            <button class="color-dot sunset" data-accent="sunset" title="Sunset Amber"></button>
+          </div>
+        </div>
+
+        <div class="footer-actions">
+          <button id="export-btn" class="footer-btn" title="Export Tasks (JSON)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+            Export
+          </button>
+          <button id="import-btn" class="footer-btn" title="Import Tasks">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            Import
+          </button>
+          <input type="file" id="import-file-input" accept=".json" style="display:none;">
+          <button id="sound-toggle-btn" class="icon-btn-small" title="Toggle Sound Effects">
+            <svg class="sound-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+            <svg class="sound-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:none;"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="main-content">
+      <!-- Top Bar / Header -->
+      <header class="top-bar">
+        <div class="search-box">
+          <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input type="text" id="search-input" placeholder="Search tasks, descriptions, or subtasks... (Press '/' to focus)">
+          <button id="clear-search-btn" class="clear-btn" style="display: none;">&times;</button>
+        </div>
+
+        <div class="top-actions">
+          <button id="shortcuts-btn" class="icon-btn-text" title="Keyboard Shortcuts">
+            <kbd>?</kbd> Shortcuts
+          </button>
+          <button id="create-task-btn" class="btn btn-primary">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            <span>New Task</span>
+            <span class="btn-kbd">N</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Toolbar & Filters -->
+      <section class="toolbar">
+        <div class="view-title">
+          <h1 id="current-view-title">All Tasks</h1>
+          <span class="task-count-tag" id="visible-task-count">0 items</span>
+        </div>
+
+        <div class="toolbar-controls">
+          <!-- Sort Selector -->
+          <div class="custom-select-wrapper">
+            <label for="sort-select">Sort by:</label>
+            <select id="sort-select">
+              <option value="dueDate">Due Date</option>
+              <option value="priority">Priority (High to Low)</option>
+              <option value="createdAt" selected>Recently Added</option>
+              <option value="alphabetical">Title (A-Z)</option>
+            </select>
+          </div>
+
+          <!-- Priority Quick Filter -->
+          <div class="custom-select-wrapper">
+            <label for="priority-filter">Priority:</label>
+            <select id="priority-filter">
+              <option value="all">All Priorities</option>
+              <option value="Urgent">Urgent</option>
+              <option value="High">High</option>
+              <option value="Medium">Medium</option>
+              <option value="Low">Low</option>
+            </select>
+          </div>
+        </div>
+      </section>
+
+      <!-- Task List Grid -->
+      <div id="task-list-container" class="task-list">
+        <!-- Rendered dynamically -->
+      </div>
+
+      <!-- Empty State -->
+      <div id="empty-state" class="empty-state" style="display: none;">
+        <div class="empty-icon-wrap">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+            <path d="M9 11l3 3L22 4"/>
+            <path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/>
+          </svg>
+        </div>
+        <h3>No Tasks Found</h3>
+        <p id="empty-state-msg">You're all caught up! Click below to create your first task.</p>
+        <button id="empty-add-btn" class="btn btn-primary btn-sm">Add a Task</button>
+      </div>
+    </main>
+  </div>
+
+  <!-- Task Create / Edit Modal -->
+  <div id="task-modal" class="modal-backdrop" style="display: none;">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="modal-title">Create New Task</h2>
+        <button class="close-modal-btn" id="close-task-modal">&times;</button>
+      </div>
+
+      <form id="task-form">
+        <input type="hidden" id="task-id">
+
+        <div class="form-group">
+          <label for="task-title-input">Task Title <span class="required">*</span></label>
+          <input type="text" id="task-title-input" placeholder="What needs to be done?" required autofocus maxlength="120">
+        </div>
+
+        <div class="form-group">
+          <label for="task-desc-input">Description</label>
+          <textarea id="task-desc-input" rows="3" placeholder="Add additional details, notes, or links..."></textarea>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group col">
+            <label for="task-category-select">Category</label>
+            <select id="task-category-select">
+              <option value="Work">💼 Work</option>
+              <option value="Personal">🏠 Personal</option>
+              <option value="Health">💪 Health</option>
+              <option value="Finance">💰 Finance</option>
+              <option value="Shopping">🛒 Shopping</option>
+              <option value="General">📌 General</option>
+            </select>
+          </div>
+
+          <div class="form-group col">
+            <label for="task-priority-select">Priority</label>
+            <select id="task-priority-select">
+              <option value="Low">🟢 Low</option>
+              <option value="Medium" selected>🔵 Medium</option>
+              <option value="High">🟠 High</option>
+              <option value="Urgent">🔴 Urgent</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="task-duedate-input">Due Date & Time</label>
+          <input type="datetime-local" id="task-duedate-input">
+        </div>
+
+        <!-- Subtasks Builder -->
+        <div class="form-group">
+          <label class="subtask-header-label">
+            <span>Subtasks / Checklist</span>
+            <span id="subtask-count-badge" class="subtask-badge">0 items</span>
+          </label>
+          <div class="subtask-input-row">
+            <input type="text" id="new-subtask-text" placeholder="Add a step or subtask item...">
+            <button type="button" id="add-subtask-btn" class="btn btn-secondary">Add</button>
+          </div>
+          <ul id="subtask-list-builder" class="builder-subtask-list">
+            <!-- Dynamic subtask items -->
+          </ul>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" id="cancel-task-btn">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="save-task-btn">Save Task</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Keyboard Shortcuts Modal -->
+  <div id="shortcuts-modal" class="modal-backdrop" style="display: none;">
+    <div class="modal-card modal-sm">
+      <div class="modal-header">
+        <h2>Keyboard Shortcuts</h2>
+        <button class="close-modal-btn" id="close-shortcuts-modal">&times;</button>
+      </div>
+      <div class="shortcuts-list">
+        <div class="shortcut-row"><kbd>N</kbd> <span>Create new task</span></div>
+        <div class="shortcut-row"><kbd>/</kbd> or <kbd>F</kbd> <span>Focus search bar</span></div>
+        <div class="shortcut-row"><kbd>Esc</kbd> <span>Close open dialog / modal</span></div>
+        <div class="shortcut-row"><kbd>?</kbd> <span>Toggle this shortcuts menu</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification System -->
+  <div id="toast-container" class="toast-container"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
